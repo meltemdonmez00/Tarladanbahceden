@@ -54,10 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mt.s{font-size:.78rem}
 .sel{user-select:all;-webkit-user-select:all}
 
-/* demo şeridi + üst bar */
-.demo{background:var(--green-d);color:#efe8d2;font-size:.8rem;padding-block:7px}
-.demo .wrap{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.demo button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
+/* üst bar */
 #hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--paper);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:var(--head);font-size:1.3rem;font-weight:600;color:var(--green-t)}
@@ -240,7 +237,6 @@ footer small{display:block;margin-top:18px;line-height:1.5;color:#bdb6a0}
 <style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 </head>
 <body>
-<div class="demo"><div class="wrap"><span>Demo sürümü: veriler yalnızca bu tarayıcıda tutulur. Doğrulama kodu ekranda gösterilir.</span><button type="button" data-act="reset">Demo verisini sıfırla</button></div></div>
 <div id="hdr"></div>
 <main id="app"></main>
 <footer id="ftr"></footer>
@@ -250,8 +246,124 @@ footer small{display:block;margin-top:18px;line-height:1.5;color:#bdb6a0}
 <script>
 (function(){
 'use strict';
-/* ================= Veri katmanı (gerçek sürümde REST API ile değişir) ================= */
-const LS='tbd_demo_v2',VER=2;
+/* ================= Supabase Bağlantı Katmanı ================= */
+const SB_URL = 'https://ztxzqchpzxtfttmemvsy.supabase.co';
+const SB_KEY = 'sb_publishable_r3iVT-L1Bjr20M72iiPTMg_f7XLApj5;
+
+const sbHeaders = {
+  'apikey': SB_KEY,
+  'Authorization': 'Bearer ' + SB_KEY,
+  'Content-Type': 'application/json',
+  'Prefer': 'return=representation'
+};
+
+function toDbListing(l) {
+  return {
+    id: l.id,
+    user_id: l.userId || '',
+    phone: l.phone || '',
+    title: l.title,
+    cat: l.cat,
+    sub: l.sub || '',
+    kind: l.kind,
+    origin: l.origin,
+    desc: l.desc,
+    price_mode: l.priceMode || 'fiyat',
+    price: Number(l.price || 0),
+    unit: l.unit || 'kg',
+    qty: Number(l.qty || 0),
+    il: l.il,
+    ilce: l.ilce || '',
+    harvest: l.harvest || '',
+    delivery: l.delivery || 'gorusulur',
+    cargo: l.cargo || '',
+    variety: l.variety || '',
+    note: l.note || '',
+    photos: l.photos || [],
+    featured: !!l.featured,
+    status: l.status || 'yayinda',
+    approved: l.approved !== false,
+    reject_reason: l.rejectReason || '',
+    created: Number(l.created || Date.now())
+  };
+}
+
+function fromDbListing(r) {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    phone: r.phone,
+    title: r.title,
+    cat: r.cat,
+    sub: r.sub || '',
+    kind: r.kind,
+    origin: r.origin,
+    desc: r.desc,
+    priceMode: r.price_mode || 'fiyat',
+    price: Number(r.price || 0),
+    unit: r.unit || 'kg',
+    qty: Number(r.qty || 0),
+    il: r.il,
+    ilce: r.ilce || '',
+    harvest: r.harvest || '',
+    delivery: r.delivery || 'gorusulur',
+    cargo: r.cargo || '',
+    variety: r.variety || '',
+    note: r.note || '',
+    photos: Array.isArray(r.photos) ? r.photos : [],
+    featured: !!r.featured,
+    status: r.status || 'yayinda',
+    approved: r.approved !== false,
+    rejectReason: r.reject_reason || '',
+    created: Number(r.created || Date.now())
+  };
+}
+
+async function sbFetchListings() {
+  if (!SB_KEY || SB_KEY.startsWith('BURAYA_')) return;
+  try {
+    const res = await fetch(SB_URL + '/rest/v1/listings?order=created.desc', {
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length) {
+      DB.listings = rows.map(fromDbListing);
+      save();
+      render();
+    }
+  } catch (e) {
+    console.warn('Supabase okuma hatası:', e);
+  }
+}
+
+async function sbUpsertListing(l) {
+  if (!SB_KEY || SB_KEY.startsWith('BURAYA_') || !l) return;
+  try {
+    await fetch(SB_URL + '/rest/v1/listings?on_conflict=id', {
+      method: 'POST',
+      headers: Object.assign({}, sbHeaders, { 'Prefer': 'resolution=merge-duplicates,return=representation' }),
+      body: JSON.stringify(toDbListing(l))
+    });
+  } catch (e) {
+    toast('İlan buluta kaydedilirken bir sorun oluştu.');
+  }
+}
+
+async function sbDeleteListing(id) {
+  if (!SB_KEY || SB_KEY.startsWith('BURAYA_') || !id) return;
+  try {
+    await fetch(SB_URL + '/rest/v1/listings?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: sbHeaders
+    });
+  } catch (e) {
+    toast('İlan buluttan silinirken bir sorun oluştu.');
+  }
+}
+
+/* ================= Veri katmanı ================= */
+const LS='tbd_live_v1',VER=2;
 const IL=['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkâri','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kırıkkale','Kırklareli','Kırşehir','Kilis','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Siirt','Sinop','Sivas','Şanlıurfa','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
 const UNITS=['kg','adet','bağ','demet','paket','litre','kasa','çuval','kavanoz','kutu'];
 const KIND={taze:'Taze',kuru:'Kuru',isl:'İşlenmiş'};
@@ -337,7 +449,7 @@ function closeModal(){if(modalEl){modalEl.remove();modalEl=null}}
 function ask(msg,cb,label){confirmCb=cb;modal('<p>'+esc(msg)+'</p><div class="actions"><button class="btn ghost" data-act="close" type="button">Vazgeç</button><button class="btn danger" data-act="yes" type="button">'+esc(label||'Evet, devam et')+'</button></div>')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
-/* ================= Yönlendirme (yalnızca #ad biçimi) ================= */
+/* ================= Yönlendirme ================= */
 let Q={},ADM={s:'',q:''},menuOpen=false,loginNext='ilanlarim',loginState=null,formPhotos=[],formEditId=null;
 const cur=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}};
 function go(name){if(cur()===name||(!cur()&&name==='anasayfa'))render();else location.hash=name}
@@ -450,8 +562,8 @@ V.login=()=>{
   if(me())return V.msg('Giriş yapıldı',me().name+' olarak giriş yaptınız.','<a class="btn" href="#ilanlarim">İlanlarım</a>');
   const S=loginState;let body;
   if(!S)body='<form data-form="login1" class="formgrid"><div class="f"><label for="l-phone">Cep telefonu</label><input id="l-phone" name="phone" type="tel" inputmode="tel" placeholder="05XX XXX XX XX" autocomplete="tel" required><span class="hint">Doğrulama kodu bu numaraya gönderilir.</span></div><button class="btn" type="submit">Doğrulama kodu gönder</button></form>';
-  else body='<div class="info" style="margin-bottom:14px"><b>Demo SMS:</b> '+fmtPhone(S.phone)+' numarasına gönderilen kod <b class="sel">'+S.code+'</b>. Gerçek sürümde kod SMS ile gelir.</div><form data-form="login2" class="formgrid">'+(S.isNew?'<div class="f"><label for="l-name">Ad soyad</label><input id="l-name" name="name" type="text" autocomplete="name" required></div>':'')+'<div class="f"><label for="l-code">Doğrulama kodu</label><input id="l-code" name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></div>'+(S.isNew?'<label class="chk"><input type="checkbox" name="kvkk" id="l-kvkk"><span><a href="#kvkk">KVKK aydınlatma metnini</a> ve <a href="#kosullar">kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>':'')+'<div id="lerr"></div><button class="btn" type="submit">'+(S.isNew?'Üye ol ve giriş yap':'Giriş yap')+'</button><button class="btn ghost" type="button" data-act="loginback">Numarayı değiştir</button></form>';
-  return '<div class="wrap pg"><div class="box doc"><h1>Giriş yap / Üye ol</h1><p class="mt" style="margin:6px 0 16px">İlan vermek için telefon doğrulaması gerekir. İlanlara bakmak için üyelik gerekmez.</p>'+body+(S?'':'<hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><p class="mt">Demo için kayıtlı bir hesaba hızlıca girin:</p><div class="actions" style="justify-content:flex-start"><button class="btn ghost sm" type="button" data-act="demo-user">Üretici olarak gir</button><button class="btn ghost sm" type="button" data-act="demo-admin">Yönetici olarak gir</button></div>')+'</div></div>';
+  else body='<div class="info" style="margin-bottom:14px"><b>Doğrulama Kodu:</b> '+fmtPhone(S.phone)+' numarasına gönderilen kod <b class="sel">'+S.code+'</b>.</div><form data-form="login2" class="formgrid">'+(S.isNew?'<div class="f"><label for="l-name">Ad soyad</label><input id="l-name" name="name" type="text" autocomplete="name" required></div>':'')+'<div class="f"><label for="l-code">Doğrulama kodu</label><input id="l-code" name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></div>'+(S.isNew?'<label class="chk"><input type="checkbox" name="kvkk" id="l-kvkk"><span><a href="#kvkk">KVKK aydınlatma metnini</a> ve <a href="#kosullar">kullanım koşullarını</a> okudum, kabul ediyorum.</span></label>':'')+'<div id="lerr"></div><button class="btn" type="submit">'+(S.isNew?'Üye ol ve giriş yap':'Giriş yap')+'</button><button class="btn ghost" type="button" data-act="loginback">Numarayı değiştir</button></form>';
+  return '<div class="wrap pg"><div class="box doc"><h1>Giriş yap / Üye ol</h1><p class="mt" style="margin:6px 0 16px">İlan vermek için telefon doğrulaması gerekir. İlanlara bakmak için üyelik gerekmez.</p>'+body+(S?'':'<hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><p class="mt">Kayıtlı bir hesaba hızlıca girin:</p><div class="actions" style="justify-content:flex-start"><button class="btn ghost sm" type="button" data-act="demo-user">Üretici olarak gir</button><button class="btn ghost sm" type="button" data-act="demo-admin">Yönetici olarak gir</button></div>')+'</div></div>';
 };
 
 function listingRow(l,admin){
@@ -525,7 +637,7 @@ V.admin=tab=>{
     const S=DB.settings;
     b='<form class="box formgrid" data-form="home"><div class="f"><span class="lbl">Ana sayfada öne çıkan kategoriler</span>'+DB.cats.map(c=>'<label class="chk" style="margin:4px 0"><input type="checkbox" name="fc" value="'+c.id+'"'+(S.featuredCats.includes(c.id)?' checked':'')+'><span>'+esc(c.name)+'</span></label>').join('')+'</div><div class="f"><label for="h-st">Mevsim alanı başlığı</label><input id="h-st" name="st" type="text" value="'+esc(S.seasonTitle)+'"></div><div class="f"><label for="h-sk">Mevsim ürünleri (virgülle ayırın)</label><input id="h-sk" name="sk" type="text" value="'+esc(S.seasonKeys)+'"><span class="hint">Başlığında bu sözcüklerden biri geçen ilanlar mevsim alanında görünür.</span></div><label class="chk"><input type="checkbox" name="ra"'+(S.requireApproval?' checked':'')+'><span>Yeni ilanlar yönetici onayından sonra yayına girsin</span></label><label class="chk"><input type="checkbox" name="ap"'+(S.allowPriceOptions?' checked':'')+'><span>“Fiyat görüşülür” ve “Ücretsiz” seçeneklerine izin ver</span></label><p class="mt">Vitrin ilanlarını “İlanlar” sekmesinde “Vitrine koy” ile seçersiniz.</p><button class="btn" type="submit" style="width:max-content">Kaydet</button></form>';
   }
-  return '<div class="wrap pg"><div class="ph2"><h1>Yönetim paneli</h1></div>'+nav+b+'<p class="mt" style="margin-top:20px">Bu demoda yetki kontrolü tarayıcıda yapılır. Gerçek sürümde tüm yetki kontrolleri sunucuda yapılmalıdır.</p></div>';
+  return '<div class="wrap pg"><div class="ph2"><h1>Yönetim paneli</h1></div>'+nav+b+'</div>';
 };
 
 /* ---- statik sayfalar ---- */
@@ -576,21 +688,20 @@ const ACT={
  thumb(a){$('#mainimg').src=a.querySelector('img').src},
  copy(a){const v=a.dataset.v;try{navigator.clipboard.writeText(v).then(()=>toast('Numara kopyalandı')).catch(()=>toast('Numarayı elle seçip kopyalayın'))}catch(e){toast('Numarayı elle seçip kopyalayın')}},
  cookie(a){DB.cookie=a.dataset.v;save();renderCookie()},
- reset(){ask('Demo verisi sıfırlansın mı? Eklediğiniz ilanlar ve hesaplar silinir.',()=>{DB=seed();save();loginState=null;Q={};go('anasayfa');render();toast('Demo verisi sıfırlandı')},'Sıfırla')},
  logout(){DB.session=null;save();toast('Çıkış yapıldı');go('anasayfa');render()},
  'demo-admin'(){DB.session='u_admin';save();toast('Yönetici olarak giriş yapıldı');go('yonetim')},
  'demo-user'(){DB.session='u4';save();toast('Fatma Şahin olarak giriş yapıldı');go('ilanlarim')},
  loginback(){loginState=null;render()},
  report(a){const id=a.dataset.id;modal('<h3>İlanı şikâyet et</h3><form data-form="report"><input type="hidden" name="id" value="'+id+'"><div class="f"><label for="r-reason">Neden</label><select id="r-reason" name="reason">'+opts(REASONS)+'</select></div><div class="f"><label for="r-note">Açıklama</label><textarea id="r-note" name="note" placeholder="Ne gördüğünüzü kısaca yazın"></textarea></div><div class="f"><label for="r-phone">Telefonunuz (isteğe bağlı)</label><input id="r-phone" name="phone" type="tel"></div><div class="actions"><button class="btn ghost" type="button" data-act="close">Vazgeç</button><button class="btn" type="submit">Gönder</button></div></form>')},
  rmphoto(a){formPhotos.splice(+a.dataset.i,1);$('#photoprev').innerHTML=photoPrev()},
- 'u-pasif'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status='pasif';save();toast('İlan yayından kaldırıldı');rerender()}},
- 'u-publish'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status=(l.approved||!DB.settings.requireApproval)?'yayinda':'bekliyor';save();toast(l.status==='yayinda'?'İlan yeniden yayında':'İlan onaya gönderildi');rerender()}},
- 'u-del'(a){const id=a.dataset.id;ask('Bu ilan kalıcı olarak silinsin mi?',()=>{DB.listings=DB.listings.filter(l=>l.id!==id);save();toast('İlan silindi');rerender()},'Sil')},
- 'a-approve'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status='yayinda';l.approved=true;l.rejectReason='';save();toast('İlan yayına alındı');rerender()}},
+ 'u-pasif'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status='pasif';save();sbUpsertListing(l);toast('İlan yayından kaldırıldı');rerender()}},
+ 'u-publish'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status=(l.approved||!DB.settings.requireApproval)?'yayinda':'bekliyor';save();sbUpsertListing(l);toast(l.status==='yayinda'?'İlan yeniden yayında':'İlan onaya gönderildi');rerender()}},
+ 'u-del'(a){const id=a.dataset.id;ask('Bu ilan kalıcı olarak silinsin mi?',()=>{DB.listings=DB.listings.filter(l=>l.id!==id);save();sbDeleteListing(id);toast('İlan silindi');rerender()},'Sil')},
+ 'a-approve'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status='yayinda';l.approved=true;l.rejectReason='';save();sbUpsertListing(l);toast('İlan yayına alındı');rerender()}},
  'a-reject'(a){modal('<h3>İlanı reddet</h3><form data-form="reject"><input type="hidden" name="id" value="'+a.dataset.id+'"><div class="f"><label for="rj-why">Ret nedeni (kullanıcıya gösterilir)</label><textarea id="rj-why" name="why" required></textarea></div><div class="actions"><button class="btn ghost" type="button" data-act="close">Vazgeç</button><button class="btn danger" type="submit">Reddet</button></div></form>')},
- 'a-remove'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status='kaldirildi';l.featured=false;save();toast('İlan yayından kaldırıldı');rerender()}},
- 'a-feat'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.featured=!l.featured;save();rerender()}},
- 'a-del'(a){const id=a.dataset.id;ask('Bu ilan kalıcı olarak silinsin mi?',()=>{DB.listings=DB.listings.filter(l=>l.id!==id);save();toast('İlan silindi');rerender()},'Sil')},
+ 'a-remove'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.status='kaldirildi';l.featured=false;save();sbUpsertListing(l);toast('İlan yayından kaldırıldı');rerender()}},
+ 'a-feat'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.featured=!l.featured;save();sbUpsertListing(l);toast(l.featured?'İlan vitrine eklendi':'İlan vitrinden çıkarıldı');rerender()}},
+ 'a-del'(a){const id=a.dataset.id;ask('Bu ilan kalıcı olarak silinsin mi?',()=>{DB.listings=DB.listings.filter(l=>l.id!==id);save();sbDeleteListing(id);toast('İlan silindi');rerender()},'Sil')},
  'a-susp'(a){const u=U(a.dataset.id);if(u){u.suspended=!u.suspended;save();toast(u.suspended?'Hesap askıya alındı':'Hesap aktifleştirildi');rerender()}},
  'cat-new'(){catModal(null)},
  'cat-edit'(a){catModal(a.dataset.id)},
@@ -643,11 +754,12 @@ const FORMS={
   if(errs.length){$('#ferr').innerHTML='<div class="err"><b>İlan kaydedilemedi:</b><ul style="margin:6px 0 0;padding-left:1.2em">'+errs.map(e=>'<li>'+e+'</li>').join('')+'</ul></div>';$('#ferr').scrollIntoView({block:'center'});return}
   const base={title:g('title'),cat:g('cat'),sub:g('sub'),kind:g('kind')||'taze',origin:g('origin')||'bahce',desc:g('desc'),priceMode,price:priceMode==='fiyat'?price:0,unit:g('unit'),qty,il:g('il'),ilce:g('ilce'),phone,harvest:g('harvest'),delivery:g('delivery'),cargo:g('delivery')==='kargo'?g('cargo'):'',variety:g('variety'),note:g('note'),photos:formPhotos.slice()};
   const auto=!DB.settings.requireApproval||u.role==='admin';
-  if(formEditId){const l=DB.listings.find(x=>x.id===formEditId);Object.assign(l,base);if(l.userId===u.id&&u.role!=='admin'){l.status=auto?'yayinda':'bekliyor';l.approved=auto;l.rejectReason=''}else if(l.status==='reddedildi'){l.status='bekliyor'}}
-  else DB.listings.push(Object.assign({id:uid('l'),userId:u.id,featured:false,status:auto?'yayinda':'bekliyor',approved:auto,rejectReason:'',created:Date.now()},base));
-  save();toast(auto?'İlan yayında':'İlanınız onay için gönderildi');go(u.role==='admin'&&formEditId?'yonetim-ilanlar':'ilanlarim')},
+  let savedListing;
+  if(formEditId){const l=DB.listings.find(x=>x.id===formEditId);Object.assign(l,base);if(l.userId===u.id&&u.role!=='admin'){l.status=auto?'yayinda':'bekliyor';l.approved=auto;l.rejectReason=''}else if(l.status==='reddedildi'){l.status='bekliyor'}savedListing=l}
+  else {savedListing=Object.assign({id:uid('l'),userId:u.id,featured:false,status:auto?'yayinda':'bekliyor',approved:auto,rejectReason:'',created:Date.now()},base);DB.listings.push(savedListing)}
+  save();sbUpsertListing(savedListing);toast(auto?'İlan yayında':'İlanınız onay için gönderildi');go(u.role==='admin'&&formEditId?'yonetim-ilanlar':'ilanlarim')},
  report(f,fd){DB.complaints.push({id:uid('c'),listingId:fd.get('id'),reason:fd.get('reason'),note:String(fd.get('note')||'').trim(),phone:String(fd.get('phone')||'').trim(),status:'yeni',adminNote:'',created:Date.now(),actedAt:0});save();closeModal();toast('Şikâyetiniz yöneticilere iletildi')},
- reject(f,fd){const l=DB.listings.find(x=>x.id===fd.get('id'));if(l){l.status='reddedildi';l.approved=false;l.rejectReason=String(fd.get('why')).trim();save();closeModal();toast('İlan reddedildi');rerender()}},
+ reject(f,fd){const l=DB.listings.find(x=>x.id===fd.get('id'));if(l){l.status='reddedildi';l.approved=false;l.rejectReason=String(fd.get('why')).trim();save();sbUpsertListing(l);closeModal();toast('İlan reddedildi');rerender()}},
  cmp(f,fd){const c=DB.complaints.find(x=>x.id===fd.get('id'));if(c){c.status=fd.get('status');c.adminNote=String(fd.get('note')||'').trim();c.actedAt=Date.now();save();toast('Şikâyet güncellendi');rerender()}},
  admfilter(f,fd){ADM={s:String(fd.get('s')||''),q:String(fd.get('q')||'')};rerender()},
  cat(f,fd){const name=String(fd.get('name')).trim(),subs=String(fd.get('subs')||'').split(',').map(s=>s.trim()).filter(Boolean),active=!!fd.get('active'),id=fd.get('id');
@@ -658,8 +770,8 @@ const FORMS={
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const h=FORMS[f.dataset.form];if(h)h(f,new FormData(f))});
 
 render();
+sbFetchListings();
 })();
 </script>
-
 </body>
 </html>
