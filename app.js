@@ -168,6 +168,7 @@ function priceText(r) {
   return r.price == null ? 'Pazarlıklı' : `${Number(r.price).toLocaleString('tr-TR')} ₺ / ${r.unit || 'kg'}`;
 }
 function where(r) { return r.district ? `${r.district}, ${r.province}` : r.province; }
+function fullPlace(r) { return (r.address ? r.address + ', ' : '') + where(r); }
 function ago(iso) {
   const d = new Date(iso);
   const days = Math.floor((Date.now() - d.getTime()) / 864e5);
@@ -210,7 +211,7 @@ function row(r) {
     h('div', { class: 'body' },
       h('h3', {}, r.title),
       r.description && h('p', { class: 'desc' }, r.description),
-      h('div', { class: 'place' }, '📍 ' + where(r) + (imgs.length > 1 ? ` · 📷 ${imgs.length}` : '')),
+      h('div', { class: 'place' }, '📍 ' + where(r) + (imgs.length > 1 ? ` · 📷 ${imgs.length}` : '') + (r.lat != null ? ' · 🗺️ Haritada' : '')),
     ),
     h('div', { class: 'side' },
       h('span', { class: 'price' }, priceText(r)),
@@ -291,6 +292,26 @@ function waLink(r) {
   const text = encodeURIComponent(`Merhaba, TarladanBahçeden'deki "${r.title}" ilanınız için yazıyorum.`);
   return `https://wa.me/${r.phone}?text=${text}`;
 }
+function mapBlock(r) {
+  const lat = Number(r.lat), lng = Number(r.lng);
+  const has = r.lat != null && r.lng != null && Number.isFinite(lat) && Number.isFinite(lng);
+  const q = encodeURIComponent(fullPlace(r) + ', Türkiye');
+  const href = has
+    ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${q}`;
+  let map = null;
+  if (has) {
+    const d = 0.01;
+    const bbox = [lng - d, lat - d, lng + d, lat + d].join(',');
+    map = h('iframe', {
+      class: 'map', loading: 'lazy', title: 'Konum haritası', referrerpolicy: 'no-referrer',
+      src: `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat}%2C${lng}`,
+    });
+  }
+  return h('div', { class: 'mapbox' }, map,
+    h('a', { class: 'btn ghost wide', href, target: '_blank', rel: 'noopener noreferrer' }, has ? '🧭 Yol tarifi al' : '🗺️ Haritada göster'));
+}
+
 function openDetail(r) {
   const imgs = photosOf(r);
   let gallery = null;
@@ -315,8 +336,10 @@ function openDetail(r) {
       h('dt', {}, 'İlan tarihi'), h('dd', {}, fullDate(r.created_at)),
       h('dt', {}, 'Kategori'), h('dd', {}, r.category),
       h('dt', {}, 'İl / ilçe'), h('dd', {}, where(r)),
+      r.address && h('dt', {}, 'Adres tarifi'), r.address && h('dd', {}, r.address),
       h('dt', {}, 'Üretici'), h('dd', {}, r.seller_name),
     ),
+    mapBlock(r),
     r.description && h('p', { class: 'detail-desc' }, r.description),
     h('div', { class: 'detail-actions' },
       h('a', { class: 'btn call', href: 'tel:+' + r.phone }, '📞 Ara'),
@@ -375,6 +398,45 @@ $('#p-photo').addEventListener('change', () => {
   renderPreview();
 });
 
+let pin = null;
+function setPin(p) {
+  pin = p;
+  $('#pin-status').textContent = p ? `📍 Konum işaretlendi (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})` : 'Konum işaretlenmedi.';
+  $('#pin-clear').hidden = !p;
+}
+$('#pin-btn').addEventListener('click', () => {
+  if (!navigator.geolocation) { toast('Tarayıcınız konum özelliğini desteklemiyor.'); return; }
+  $('#pin-status').textContent = 'Konum alınıyor…';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => setPin({ lat: Number(pos.coords.latitude.toFixed(5)), lng: Number(pos.coords.longitude.toFixed(5)) }),
+    (err) => { setPin(null); toast(err.code === 1 ? 'Konum izni verilmedi. Tarayıcı ayarlarından konuma izin verin.' : 'Konum alınamadı, tekrar deneyin.'); },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+  );
+});
+$('#pin-clear').addEventListener('click', () => { setPin(null); $('#pin-text').value = ''; });
+
+// "36.2105, 36.4872", "36,2105 36,4872" ya da @36.2,36.4 içeren Google Haritalar bağlantısı
+function parseCoords(text) {
+  const t = (text || '').trim();
+  let m = t.match(/(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/);
+  if (!m) m = t.match(/(-?\d{1,3},\d+)\s+(-?\d{1,3},\d+)/);
+  if (!m) return null;
+  const lat = Number(m[1].replace(',', '.')), lng = Number(m[2].replace(',', '.'));
+  if (!(lat >= 35.5 && lat <= 42.5 && lng >= 25.5 && lng <= 45)) return null;
+  return { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+}
+$('#pin-apply').addEventListener('click', () => {
+  const raw = $('#pin-text').value;
+  const p = parseCoords(raw);
+  if (!p) {
+    toast(/goo\.gl|maps\.app/.test(raw)
+      ? 'Kısa bağlantı çözülemez. Haritalar\'da yere uzun basıp koordinatı kopyalayın.'
+      : 'Koordinat okunamadı. Örnek: 36.2105, 36.4872 (Türkiye içinde olmalı).');
+    return;
+  }
+  setPin(p);
+});
+
 $('#form-post').addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = $('#post-error');
@@ -411,11 +473,14 @@ $('#form-post').addEventListener('submit', async (e) => {
       phone,
       image_url: urls[0] || null,
       images: urls,
+      address: $('#p-address').value.trim() || null,
+      lat: pin ? pin.lat : null,
+      lng: pin ? pin.lng : null,
     });
     if (error) throw new Error(error.message);
     $('#form-post').reset();
     $('#p-province').value = '';
-    photoFiles = []; renderPreview();
+    photoFiles = []; renderPreview(); setPin(null); $('#pin-text').value = '';
     $('#dlg-post').close();
     toast('İlanınız yayında.');
     run(false);

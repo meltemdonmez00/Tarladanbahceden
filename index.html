@@ -150,6 +150,25 @@
         <div><label for="p-district">İlçe</label><input id="p-district" maxlength="60"></div>
       </div>
 
+      <label for="p-address">Köy / mahalle / adres tarifi (isteğe bağlı)</label>
+      <input id="p-address" maxlength="120" placeholder="Örn. Cumhuriyet Mah., bahçe yolu üzeri">
+
+      <div class="locbox">
+        <label>Harita konumu (isteğe bağlı)</label>
+        <p class="hint">İşaretlerseniz alıcılar haritada görür ve yol tarifi alabilir. Konum ilanda herkese açık görünür.</p>
+        <div class="loc-row">
+          <button class="btn ghost small" type="button" id="pin-btn">📍 Şu an bulunduğum yer</button>
+          <button class="btn link" type="button" id="pin-clear" hidden>Kaldır</button>
+        </div>
+        <label for="pin-text">ya da Google Haritalar'dan kopyaladığınız koordinat</label>
+        <div class="loc-row">
+          <input id="pin-text" type="text" placeholder="36.2105, 36.4872" autocomplete="off">
+          <button class="btn ghost small" type="button" id="pin-apply">Uygula</button>
+        </div>
+        <p class="hint">Haritalar'da yere uzun basın, üstte çıkan koordinata dokunup kopyalayın, buraya yapıştırın.</p>
+        <p id="pin-status" class="hint">Konum işaretlenmedi.</p>
+      </div>
+
       <label for="p-seller">Üretici / satıcı adı</label>
       <input id="p-seller" required minlength="2" maxlength="60" autocomplete="name">
 

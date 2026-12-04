@@ -55,6 +55,15 @@ Dosyalar tarayıcıda doğrudan (file://) açılmaz, bir web sunucusu gerekir.
 alter table public.tb_listings add column if not exists images text[] not null default '{}';
 ```
 
+## Harita konumu ve adres
+Üretici ilan verirken "Şu an bulunduğum yer" ile konumunu işaretleyebilir ya da Google Haritalar'dan kopyaladığı koordinatı yapıştırabilir. İlan detayında harita ve "Yol tarifi al" düğmesi çıkar. Daha önce kurduysanız veritabanına bir kez şunu çalıştırın:
+
+```sql
+alter table public.tb_listings add column if not exists lat double precision check (lat between -90 and 90);
+alter table public.tb_listings add column if not exists lng double precision check (lng between -180 and 180);
+alter table public.tb_listings add column if not exists address text check (char_length(address) <= 120);
+```
+
 ## Yayın modeli
 E-postasını doğrulayan üye ilanı verince ilan hemen yayına girer. Sorunlu ilanları yönetici kaldırır; alıcılar "Bu ilanı bildir" ile şikâyet eder.
 

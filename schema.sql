@@ -15,12 +15,20 @@ create table if not exists public.tb_listings (
   phone text not null check (phone ~ '^90[0-9]{10}$'),
   image_url text,
   images text[] not null default '{}',
+  lat double precision check (lat between -90 and 90),
+  lng double precision check (lng between -180 and 180),
+  address text check (char_length(address) <= 120),
   status text not null default 'active' check (status in ('active', 'hidden')),
   created_at timestamptz not null default now()
 );
 
 -- Önceki sürümden güncelliyorsanız çok fotoğraf sütunu:
 alter table public.tb_listings add column if not exists images text[] not null default '{}';
+
+alter table public.tb_listings add column if not exists lat double precision check (lat between -90 and 90);
+alter table public.tb_listings add column if not exists lng double precision check (lng between -180 and 180);
+
+alter table public.tb_listings add column if not exists address text check (char_length(address) <= 120);
 
 create index if not exists tb_listings_created_idx on public.tb_listings (created_at desc);
 create index if not exists tb_listings_province_idx on public.tb_listings (province);
