@@ -79,16 +79,16 @@
   <dialog id="dlg-auth">
     <form method="dialog" class="dlg-head"><h3>Giriş yap</h3><button class="x" aria-label="Kapat">×</button></form>
     <form id="form-email" class="stack">
-      <p class="hint">E-posta adresinize bir doğrulama kodu göndereceğiz. Şifre gerekmez.</p>
+      <p class="hint">E-posta adresinize bir giriş bağlantısı göndereceğiz. Şifre gerekmez.</p>
       <label for="auth-email">E-posta</label>
       <input id="auth-email" type="email" required autocomplete="email" placeholder="ornek@eposta.com">
       <button class="btn primary wide" type="submit">Kod gönder</button>
     </form>
     <form id="form-code" class="stack" hidden>
       <p class="hint" id="code-hint"></p>
-      <label for="auth-code">Doğrulama kodu</label>
-      <input id="auth-code" type="text" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" required autocomplete="one-time-code">
-      <button class="btn primary wide" type="submit">Doğrula</button>
+      <label for="auth-code">Kod (yalnızca mailde kod varsa)</label>
+      <input id="auth-code" type="text" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" autocomplete="one-time-code">
+      <button class="btn primary wide" type="submit">Kodu doğrula</button>
       <button class="btn link" type="button" id="code-back">E-postayı değiştir</button>
     </form>
   </dialog>
