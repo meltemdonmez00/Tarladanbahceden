@@ -48,6 +48,13 @@ Dosyalar tarayıcıda doğrudan (file://) açılmaz, bir web sunucusu gerekir.
 - Kullanıcı başına en fazla 10 ilan sınırı vardır (veritabanında zorunlu).
 - Telefon numarası ilanda herkese açık görünür. Bu sitenin amacı bu, ama ilan verirken kullanıcıya hatırlatılması iyi olur.
 
+## Çok fotoğraf
+İlan başına en fazla 6 fotoğraf eklenebilir. Daha önce kurduysanız veritabanına şu satırı bir kez çalıştırın:
+
+```sql
+alter table public.tb_listings add column if not exists images text[] not null default '{}';
+```
+
 ## Yayın modeli
 E-postasını doğrulayan üye ilanı verince ilan hemen yayına girer. Sorunlu ilanları yönetici kaldırır; alıcılar "Bu ilanı bildir" ile şikâyet eder.
 

@@ -13,19 +13,27 @@
 </head>
 <body>
   <div id="setup-warning" class="setup-warning" hidden>
-    Supabase ayarı yapılmamış. <code>config.js</code> dosyasına proje adresini ve anahtarı yazın (README'ye bakın).
+    Supabase ayarı yapılmamış. <code>config.js</code> dosyasına proje adresini ve anahtarı yazın.
   </div>
 
   <header class="top">
-    <a class="brand" href="#" id="brand" aria-label="Ana sayfa">
-      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 33V16" stroke="#2d5a3d" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M15 17C15 9 9 5 1 5c0 8 5 12 14 12Z" fill="#2d5a3d"/><path d="M15 14c0-6 4-10 14-10 0 7-5 10-14 10Z" fill="#7a4a1e"/></svg>
-      <span><b class="g">Tarladan</b><b class="b">Bahçeden</b></span>
-    </a>
-    <div class="top-actions">
-      <button class="btn primary" id="btn-post" type="button">ilan ver</button>
-      <button class="btn icon" id="btn-menu" type="button" aria-label="Menü" aria-expanded="false">
-        <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 7h20M3 13h20M3 19h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </button>
+    <div class="top-in">
+      <a class="brand" href="#" id="brand" aria-label="Ana sayfa">
+        <svg width="28" height="32" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 33V16" stroke="#2e5a3b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M15 17C15 9 9 5 1 5c0 8 5 12 14 12Z" fill="#2e5a3b"/><path d="M15 14c0-6 4-10 14-10 0 7-5 10-14 10Z" fill="#8c5b34"/></svg>
+        <span><b class="g">Tarladan</b><b class="b">Bahçeden</b></span>
+      </a>
+
+      <form id="search-form" class="topsearch" role="search" autocomplete="off">
+        <input id="q" name="q" type="search" placeholder="Ceviz, nar, kekik, pekmez…" maxlength="60" aria-label="Ne arıyorsunuz?">
+        <button class="btn primary" type="submit">Ara</button>
+      </form>
+
+      <div class="top-actions">
+        <button class="btn accent" id="btn-post" type="button">Ücretsiz ilan ver</button>
+        <button class="btn icon" id="btn-menu" type="button" aria-label="Menü" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 26 26"><path d="M3 7h20M3 13h20M3 19h20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </div>
     <nav id="menu" class="menu" hidden>
       <a href="#" data-go="home">Ana sayfa</a>
@@ -35,30 +43,54 @@
     </nav>
   </header>
 
-  <main>
-    <section class="hero">
-      <h1>Dalından sofrana, doğrudan üreticiden.</h1>
-      <p>Üretici ilanını verir, siz telefonla ya da WhatsApp ile doğrudan ulaşırsınız. Aracı yok, satıştan komisyon yok.</p>
+  <div class="strip">
+    <p><b>Dalından sofrana, doğrudan üreticiden.</b> Aracı yok, satıştan komisyon yok. Üreticiyle telefonla ya da WhatsApp ile görüşün.</p>
+  </div>
 
-      <form id="search-form" class="card" autocomplete="off">
-        <label for="q">Ne arıyorsunuz?</label>
-        <input id="q" name="q" type="search" placeholder="Ceviz, nar, kekik, pekmez…" maxlength="60">
+  <nav class="cats" id="cats" aria-label="Kategoriler"></nav>
+
+  <main class="layout">
+    <aside id="filters" class="filters" aria-label="Filtreler">
+      <form id="filter-form" autocomplete="off">
+        <h2>Filtrele</h2>
+
         <label for="province">İl</label>
-        <select id="province" name="province"><option value="">Tüm Türkiye</option></select>
+        <select id="province"><option value="">Tüm Türkiye</option></select>
+
         <label for="district">İlçe</label>
-        <input id="district" name="district" type="text" placeholder="İsteğe bağlı" maxlength="60">
-        <button class="btn primary wide" type="submit">İlan ara</button>
+        <input id="district" type="text" placeholder="İsteğe bağlı" maxlength="60">
+
+        <label for="pmin">Fiyat (₺)</label>
+        <div class="row">
+          <input id="pmin" type="number" min="0" inputmode="decimal" placeholder="En az">
+          <input id="pmax" type="number" min="0" inputmode="decimal" placeholder="En çok">
+        </div>
+
+        <label class="check"><input id="onlyphoto" type="checkbox"> Sadece fotoğraflı ilanlar</label>
+
+        <button class="btn primary wide" type="submit">Filtrele</button>
+        <button class="btn link" type="button" id="reset">Filtreleri temizle</button>
       </form>
+    </aside>
 
-      <ul class="stats">
-        <li><span id="stat-count">–</span> yayında ilan</li>
-        <li><span id="stat-prov">–</span> ilden üretici</li>
-      </ul>
-    </section>
+    <section class="results" id="results">
+      <div class="results-head">
+        <div>
+          <h1 id="results-title">Son ilanlar</h1>
+          <span id="count" class="count"></span>
+        </div>
+        <div class="results-tools">
+          <button id="btn-filters" class="btn ghost small mobile-only" type="button" aria-expanded="false">Filtrele</button>
+          <label class="sr-only" for="sort">Sırala</label>
+          <select id="sort" class="small">
+            <option value="new">En yeni</option>
+            <option value="asc">Fiyat: artan</option>
+            <option value="desc">Fiyat: azalan</option>
+          </select>
+        </div>
+      </div>
 
-    <section id="results" class="results">
-      <h2 id="results-title">Son ilanlar</h2>
-      <div id="grid" class="grid"></div>
+      <div id="list" class="list"></div>
       <p id="empty" class="empty" hidden>Aramanıza uygun ilan bulunamadı.</p>
       <button id="more" class="btn ghost wide" type="button" hidden>Daha fazla göster</button>
     </section>
@@ -79,10 +111,10 @@
   <dialog id="dlg-auth">
     <form method="dialog" class="dlg-head"><h3>Giriş yap</h3><button class="x" aria-label="Kapat">×</button></form>
     <form id="form-email" class="stack">
-      <p class="hint">E-posta adresinize bir giriş bağlantısı göndereceğiz. Şifre gerekmez.</p>
+      <p class="hint">E-posta adresinize bir giriş kodu ve bağlantısı göndereceğiz. Şifre gerekmez.</p>
       <label for="auth-email">E-posta</label>
       <input id="auth-email" type="email" required autocomplete="email" placeholder="ornek@eposta.com">
-      <button class="btn primary wide" type="submit">Kod gönder</button>
+      <button class="btn primary wide" type="submit">Giriş kodu gönder</button>
     </form>
     <form id="form-code" class="stack" hidden>
       <p class="hint" id="code-hint"></p>
@@ -123,9 +155,12 @@
 
       <label for="p-phone">Telefon (WhatsApp'ta kullandığınız numara)</label>
       <input id="p-phone" type="tel" required inputmode="tel" placeholder="05XX XXX XX XX" autocomplete="tel">
+      <p class="hint">Telefon numaranız ilanda herkese açık görünür.</p>
 
-      <label for="p-photo">Fotoğraf (isteğe bağlı)</label>
-      <input id="p-photo" type="file" accept="image/*">
+      <label for="p-photo">Fotoğraflar (en fazla 6, isteğe bağlı)</label>
+      <input id="p-photo" type="file" accept="image/*" multiple>
+      <div id="photo-preview" class="pvs"></div>
+      <p id="photo-count" class="hint"></p>
 
       <p id="post-error" class="error" role="alert" hidden></p>
       <button class="btn primary wide" type="submit" id="post-submit">Yayınla</button>
@@ -133,7 +168,7 @@
   </dialog>
 
   <!-- İlan detayı -->
-  <dialog id="dlg-detail">
+  <dialog id="dlg-detail" class="wide-dlg">
     <form method="dialog" class="dlg-head"><h3 id="d-heading">İlan</h3><button class="x" aria-label="Kapat">×</button></form>
     <div id="d-body" class="stack"></div>
   </dialog>
@@ -164,7 +199,7 @@
   </dialog>
 
   <!-- Yönetim -->
-  <dialog id="dlg-admin">
+  <dialog id="dlg-admin" class="wide-dlg">
     <form method="dialog" class="dlg-head"><h3>Yönetim</h3><button class="x" aria-label="Kapat">×</button></form>
     <div id="admin-body" class="stack"></div>
   </dialog>

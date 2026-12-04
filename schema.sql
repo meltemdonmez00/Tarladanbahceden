@@ -14,9 +14,13 @@ create table if not exists public.tb_listings (
   seller_name text not null check (char_length(seller_name) between 2 and 60),
   phone text not null check (phone ~ '^90[0-9]{10}$'),
   image_url text,
+  images text[] not null default '{}',
   status text not null default 'active' check (status in ('active', 'hidden')),
   created_at timestamptz not null default now()
 );
+
+-- Önceki sürümden güncelliyorsanız çok fotoğraf sütunu:
+alter table public.tb_listings add column if not exists images text[] not null default '{}';
 
 create index if not exists tb_listings_created_idx on public.tb_listings (created_at desc);
 create index if not exists tb_listings_province_idx on public.tb_listings (province);
@@ -158,3 +162,9 @@ create policy "TB Üye kendi fotoğrafını siler"
 
 -- 5) Yönetici hesabınızı ekleyin (kendi e-posta adresinizi yazıp ayrıca çalıştırın):
 -- insert into public.tb_admins (email) values ('sizin-epostaniz@gmail.com');
+
+-- 6) Tablo izinleri (Supabase yeni projelerde tablolara otomatik izin vermez)
+grant usage on schema public to anon, authenticated;
+grant select on public.tb_listings to anon, authenticated;
+grant insert, update, delete on public.tb_listings to authenticated;
+grant select, insert, delete on public.tb_reports to authenticated;
