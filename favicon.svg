@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7a52"/>
+      <stop offset="1" stop-color="#1b3a27"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd978"/>
+      <stop offset="1" stop-color="#f0a93a"/>
+    </radialGradient>
+    <clipPath id="clip"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <!-- güneş ve ışınlar -->
+    <g stroke="#f7c65c" stroke-width="10" stroke-linecap="round" opacity=".55">
+      <path d="M256 70v34M140 108l22 26M372 108l-22 26M84 196l34 12M428 196l-34 12"/>
+    </g>
+    <circle cx="256" cy="262" r="118" fill="url(#sun)"/>
+    <!-- toprak ve tarla sırtları -->
+    <path d="M0 392C90 352 170 352 256 380S430 400 512 360V512H0Z" fill="#8c5b34"/>
+    <path d="M0 440C100 404 180 410 270 432S440 448 512 416V512H0Z" fill="#6c4222"/>
+    <g fill="none" stroke="#c99a69" stroke-width="7" stroke-linecap="round" opacity=".7">
+      <path d="M40 410C110 388 170 392 236 410"/>
+      <path d="M290 414C350 400 420 396 474 380"/>
+      <path d="M20 470C100 446 170 452 250 470"/>
+      <path d="M300 468C370 452 430 450 492 440"/>
+    </g>
+    <!-- filiz -->
+    <path d="M256 396V250" stroke="#1d3d28" stroke-width="30" stroke-linecap="round"/>
+    <path d="M256 396V250" stroke="#f6f0de" stroke-width="16" stroke-linecap="round"/>
+    <g stroke="#1d3d28" stroke-width="12" stroke-linejoin="round">
+      <path d="M256 292C252 206 190 160 104 172C104 262 166 306 256 292Z" fill="#f6f0de"/>
+      <path d="M256 264C258 178 320 132 410 140C410 232 346 278 256 264Z" fill="#b9dc8f"/>
+    </g>
+    <g stroke="#1d3d28" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55">
+      <path d="M252 284C216 238 176 214 130 196"/>
+      <path d="M260 258C298 214 340 188 386 168"/>
+    </g>
+  </g>
+</svg>
