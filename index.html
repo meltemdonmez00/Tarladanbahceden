@@ -532,7 +532,7 @@ function ptCard(x,adm){
    (adm?'':'<div class="acts"><a class="btn wa sm" target="_blank" rel="noopener" href="'+wa+'">WhatsApp</a><a class="btn sm" href="tel:+90'+x.phone+'">Ara</a><a class="btn sm ghost" href="#ilanlar" data-act="q" data-q="il='+encodeURIComponent(x.il)+'">'+esc(x.il)+' ilanları</a></div>')+'</article>';
 }
 V.points=()=>{
-  const il=[...new Set(ptVis().map(x=>x.il))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const il=IL;
   let r=ptVis();
   if(PT.il)r=r.filter(x=>x.il===PT.il);
   if(PT.gun)r=r.filter(x=>x.days.includes(PT.gun));
