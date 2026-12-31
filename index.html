@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>TarladanBahçeden</title>
-<meta name="claude:search" content="Türkiye genelinde üreticilerin sebze, meyve ve yöresel ürün ilanlarını verdiği, alıcıların telefon veya WhatsApp ile ulaştığı ilan panosu. Arama, filtre, üretici paneli, yönetim paneli ve muhtarlık satış noktaları rehberi içerir. Sıcak krem ve toprak yeşili tonlarında, ilan panosu görünümünde. Pazar yeri veya çiftçi ilanları sitesine benzer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
@@ -218,16 +217,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--green-t);outline:none
 .pg{padding-block:22px 40px}
 .ph2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 
-/* muhtarlık satış noktaları */
-.ptgrid{display:grid;gap:14px}
-@media(min-width:760px){.ptgrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
-.pt{display:grid;gap:8px;align-content:start;border-left:6px solid var(--wood)}
-.pt h3{font-size:1.15rem}
-.pt .kv{margin:4px 0;grid-template-columns:auto 1fr;font-size:.92rem}
-.pt .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.ptfilter{display:grid;gap:10px;margin-bottom:16px}
-@media(min-width:760px){.ptfilter{grid-template-columns:2fr 1.2fr 1.2fr auto;align-items:end}}
-.daychips{display:flex;flex-wrap:wrap;gap:6px}
 /* altlık */
 footer{background:var(--green-d);color:#d9d2bb;margin-top:30px;padding-block:28px}
 footer a{color:#efe8d2;text-decoration:none;display:block;padding:4px 0}
@@ -262,7 +251,7 @@ footer small{display:block;margin-top:18px;line-height:1.5;color:#bdb6a0}
 (function(){
 'use strict';
 /* ================= Veri katmanı (gerçek sürümde REST API ile değişir) ================= */
-const LS='tbd_demo_v2',VER=3;
+const LS='tbd_demo_v2',VER=2;
 const IL=['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkâri','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kırıkkale','Kırklareli','Kırşehir','Kilis','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Siirt','Sinop','Sivas','Şanlıurfa','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
 const UNITS=['kg','adet','bağ','demet','paket','litre','kasa','çuval','kavanoz','kutu'];
 const KIND={taze:'Taze',kuru:'Kuru',isl:'İşlenmiş'};
@@ -316,24 +305,10 @@ function seed(){
   const complaints=[
    {id:'c1',listingId:'l6',reason:'Yanıltıcı fotoğraf',note:'Fotoğraftaki ürünle gelen farklı olabilir mi?',phone:'',status:'yeni',adminNote:'',created:D(1),actedAt:0},
    {id:'c2',listingId:'l20',reason:'Yasaklı veya uygun olmayan ürün',note:'Tıbbi etki iddiası var.',phone:'',status:'cozuldu',adminNote:'İlan, sağlık beyanı nedeniyle kaldırıldı.',created:D(7),actedAt:D(6)}];
-  return {v:VER,points:seedPoints(),users,cats,listings:L,complaints,session:null,myIl:'',cookie:null,
+  return {v:VER,users,cats,listings:L,complaints,session:null,myIl:'',cookie:null,
     settings:{requireApproval:true,allowPriceOptions:true,featuredCats:cats.map(c=>c.id),seasonTitle:'Bu mevsimde öne çıkanlar',seasonKeys:'nar, ayva, kestane, ceviz, kuşburnu, portakal, mandalina, pırasa, zeytin'}};
 }
-
-const WEEK=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
-function seedPoints(){
-  const P=(id,name,il,ilce,address,days,hours,cats,contact,phone,note,d)=>({id,name,il,ilce,address,days,hours,cats,contact,phone,note,status:'yayinda',sample:true,created:D(d)});
-  return [
-   P('p1','Cumhuriyet Mahallesi Muhtarlığı','Tokat','Erbaa','Muhtarlık binası önü, Cumhuriyet Mah. Merkez','Cumartesi'.split(','),'08:00–13:00',['taze','kuruyemis'],'Örnek Muhtar','5321110101','Ceviz ve mevsim meyveleri üreticiden gelir. Önceden haber verilmesi iyi olur.',20),
-   P('p2','Zafer Mahallesi Muhtarlığı','Aydın','Nazilli','Muhtarlık yanındaki kapalı alan','Çarşamba,Cumartesi'.split(','),'09:00–14:00',['kuru','taze'],'Örnek Muhtar','5321110102','Kuru incir ve yeni mahsul zeytin bulunur.',18),
-   P('p3','Yeni Mahalle Muhtarlığı','Antalya','Finike','Mahalle meydanı, muhtarlık binasının karşısı','Cuma,Cumartesi'.split(','),'08:00–15:00',['taze'],'Örnek Muhtar','5321110103','Portakal, mandalina ve limon. Koli satışı yapılır.',15),
-   P('p4','Akpınar Köyü Muhtarlığı','Sivas','Zara','Köy muhtarlığı binası','Pazar'.split(','),'10:00–16:00',['yabani','bitki','yoresel'],'Örnek Muhtar','5321110104','Kuşburnu, kekik ve pekmez. Hava durumuna göre iptal olabilir, arayarak teyit edin.',12),
-   P('p5','Fevzi Çakmak Mahallesi Muhtarlığı','Bursa','Orhangazi','Muhtarlık bahçesi','Cumartesi'.split(','),'08:30–13:30',['kuruyemis','taze'],'Örnek Muhtar','5321110105','Kestane sezonunda hafta içi de açılır.',10),
-   P('p6','İstiklal Mahallesi Muhtarlığı','İzmir','Torbalı','Muhtarlık binası ve yanındaki otopark','Salı,Cumartesi'.split(','),'07:30–13:00',['taze','bakliyat'],'Örnek Muhtar','5321110106','Sebze ağırlıklı. Pırasa, marul ve ıspanak sabah erken biter.',8),
-   P('p7','Yeşilyurt Mahallesi Muhtarlığı','Malatya','Yeşilyurt','Mahalle muhtarlığı önü','Cuma'.split(','),'09:00–14:00',['kuru','yoresel'],'Örnek Muhtar','5321110107','Dut kurusu, kayısı ürünleri ve reçel.',5)
-  ];
-}
-function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}if(d&&d.v===2){d.points=seedPoints();d.v=VER}if(!d||d.v!==VER)d=seed();return d}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}if(!d||d.v!==VER)d=seed();return d}
 let DB=load();
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast('Tarayıcı depolama alanı doldu. Daha az veya daha küçük fotoğraf deneyin.')}}
 
@@ -363,7 +338,7 @@ function ask(msg,cb,label){confirmCb=cb;modal('<p>'+esc(msg)+'</p><div class="ac
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 /* ================= Yönlendirme (yalnızca #ad biçimi) ================= */
-let PT={q:'',il:'',gun:''},Q={},ADM={s:'',q:''},menuOpen=false,loginNext='ilanlarim',loginState=null,formPhotos=[],formEditId=null;
+let Q={},ADM={s:'',q:''},menuOpen=false,loginNext='ilanlarim',loginState=null,formPhotos=[],formEditId=null;
 const cur=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}};
 function go(name){if(cur()===name||(!cur()&&name==='anasayfa'))render();else location.hash=name}
 window.addEventListener('hashchange',()=>render());
@@ -378,10 +353,10 @@ function renderHeader(){
   const u=me();
   const acct=u?'<div class="who">'+esc(u.name)+(u.role==='admin'?' (yönetici)':'')+'</div><a href="#ilanlarim">İlanlarım</a><a href="#ilan-ver">Yeni ilan ver</a>'+(u.role==='admin'?'<a href="#yonetim">Yönetim paneli</a>':'')+'<button type="button" data-act="logout">Çıkış yap</button>':'<a href="#giris">Giriş yap / Üye ol</a>';
   $('#hdr').innerHTML='<div class="wrap bar"><a class="logo" href="#anasayfa">'+LOGO+'<span>Tarladan<b>Bahçeden</b></span></a><div class="hr"><a class="btn sm" href="#ilan-ver"><span class="long">Ücretsiz&nbsp;</span>ilan ver</a><button class="burger" type="button" data-act="menu" aria-label="Menü" aria-expanded="'+menuOpen+'"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>'+
-  (menuOpen?'<nav class="menu" aria-label="Ana menü"><div class="wrap"><a href="#anasayfa">Ana sayfa</a><a href="#ilanlar" data-act="q" data-q="">Tüm ilanlar</a><a href="#muhtarlik">Muhtarlık satış noktaları</a><a href="#nasil-calisir">Nasıl çalışır</a><a href="#yardim">Yardım</a><a href="#guvenlik">Güvenlik</a><a href="#iletisim">İletişim</a>'+acct+'</div></nav>':'');
+  (menuOpen?'<nav class="menu" aria-label="Ana menü"><div class="wrap"><a href="#anasayfa">Ana sayfa</a><a href="#ilanlar" data-act="q" data-q="">Tüm ilanlar</a><a href="#nasil-calisir">Nasıl çalışır</a><a href="#yardim">Yardım</a><a href="#guvenlik">Güvenlik</a><a href="#iletisim">İletişim</a>'+acct+'</div></nav>':'');
 }
 function renderFooter(){
-  $('#ftr').innerHTML='<div class="wrap"><div class="fcols"><div><h4>Platform</h4><a href="#muhtarlik">Muhtarlık satış noktaları</a><a href="#nasil-calisir">Nasıl çalışır</a><a href="#yardim">Yardım</a><a href="#guvenlik">Güvenlik ipuçları</a><a href="#iletisim">İletişim</a></div><div><h4>Yasal</h4><a href="#kvkk">KVKK aydınlatma metni</a><a href="#gizlilik">Gizlilik politikası</a><a href="#cerez">Çerez politikası</a><a href="#kosullar">Kullanım koşulları</a><a href="#kurallar">İlan yayınlama kuralları</a></div><div><h4>Üreticiler</h4><a href="#ilan-ver">Ücretsiz ilan ver</a><a href="#ilanlarim">İlanlarım</a></div></div><small>TarladanBahçeden bir ilan ve iletişim platformudur. Fiyat, ödeme, teslimat, kargo, ürün kalitesi ve iade konusunda anlaşma alıcı ile satıcı arasında yapılır. Bu açıklama, platformun kanundan doğan yükümlülüklerini ortadan kaldırdığı anlamına gelmez.</small></div>';
+  $('#ftr').innerHTML='<div class="wrap"><div class="fcols"><div><h4>Platform</h4><a href="#nasil-calisir">Nasıl çalışır</a><a href="#yardim">Yardım</a><a href="#guvenlik">Güvenlik ipuçları</a><a href="#iletisim">İletişim</a></div><div><h4>Yasal</h4><a href="#kvkk">KVKK aydınlatma metni</a><a href="#gizlilik">Gizlilik politikası</a><a href="#cerez">Çerez politikası</a><a href="#kosullar">Kullanım koşulları</a><a href="#kurallar">İlan yayınlama kuralları</a></div><div><h4>Üreticiler</h4><a href="#ilan-ver">Ücretsiz ilan ver</a><a href="#ilanlarim">İlanlarım</a></div></div><small>TarladanBahçeden bir ilan ve iletişim platformudur. Fiyat, ödeme, teslimat, kargo, ürün kalitesi ve iade konusunda anlaşma alıcı ile satıcı arasında yapılır. Bu açıklama, platformun kanundan doğan yükümlülüklerini ortadan kaldırdığı anlamına gelmez.</small></div>';
 }
 function renderCookie(){
   $('#cookie').innerHTML=DB.cookie==null?'<div class="cookie"><p>Bu site yalnızca çalışması için gerekli tarayıcı depolamasını kullanır. Ayrıntılar için <a href="#cerez">çerez politikasına</a> bakın.</p><div style="display:flex;gap:8px"><button class="btn sm ghost" type="button" data-act="cookie" data-v="need">Yalnızca gerekli</button><button class="btn sm" type="button" data-act="cookie" data-v="all">Kabul et</button></div></div>':'';
@@ -431,7 +406,6 @@ V.home=()=>{
   (vit.length?'<section class="sec wrap"><div class="shead"><h2>Vitrin ilanları</h2></div><div class="row">'+vit.map(card).join('')+'</div></section>':'')+
   '<section class="sec wrap"><div class="shead"><h2>Yeni eklenen ilanlar</h2><a href="#ilanlar" data-act="q" data-q="">Tüm ilanlar</a></div><div class="grid">'+neu.map(card).join('')+'</div></section>'+
   '<section class="sec wrap"><div class="cta"><div><h2 style="margin-bottom:6px">Ürettiğinizi ücretsiz ilanla</h2><p>Telefonunuzu doğrulayın, fotoğrafı ekleyin, fiyatı yazın. İlanınız yönetici onayından sonra yayına girer.</p></div><a class="btn" href="#ilan-ver">Ücretsiz ilan ver</a></div></section>'+
-  ptTeaser()+
   '<section class="sec wrap"><div class="shead"><h2>Nasıl çalışır?</h2><a href="#nasil-calisir">Ayrıntılar</a></div><div class="steps"><div class="step"><h3>Ürünü bulun</h3><p class="mt">Ürün, il veya kategoriye göre arayın. Üye olmadan ilanlara bakabilirsiniz.</p></div><div class="step"><h3>Üreticiyle konuşun</h3><p class="mt">İlandaki telefon ya da WhatsApp düğmesiyle doğrudan satıcıya ulaşın.</p></div><div class="step"><h3>Birlikte anlaşın</h3><p class="mt">Fiyat, ödeme ve teslimatı satıcıyla siz belirlersiniz. Platform ödeme almaz.</p></div></div></section>'+
   '<section class="sec wrap"><div class="box" style="display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;justify-content:space-between"><b style="font-family:var(--head);font-size:1.1rem">Güvenli alışveriş için</b><span style="display:flex;gap:6px 18px;flex-wrap:wrap"><a href="#guvenlik"><b>Güvenlik ipuçları</b></a><a href="#yardim"><b>Yardım</b></a><a href="#kurallar"><b>İlan kuralları</b></a></span></div></section>';
 };
@@ -520,53 +494,10 @@ V.form=id=>{
 function photoPrev(){return formPhotos.map((p,i)=>'<div><img alt="" src="'+p+'"><button type="button" data-act="rmphoto" data-i="'+i+'" aria-label="Fotoğrafı kaldır">×</button></div>').join('')}
 function fileToDataURL(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const M=900;const s=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};img.onerror=rej;img.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 
-
-/* ---- muhtarlık satış noktaları ---- */
-const ptVis=()=>DB.points.filter(x=>x.status==='yayinda');
-function ptCard(x,adm){
-  const wa='https://wa.me/90'+x.phone+'?text='+encodeURIComponent('Merhaba, TarladanBahçeden üzerinden ulaşıyorum. '+x.name+' satış noktası hakkında bilgi almak istiyorum.');
-  const st=adm?'<span class="badge '+(x.status==='yayinda'?'ok':x.status==='bekliyor'?'warn':'mute')+'">'+(x.status==='yayinda'?'Yayında':x.status==='bekliyor'?'Onay bekliyor':'Yayından kaldırıldı')+'</span>':'';
-  return '<article class="box pt"><div><h3>'+esc(x.name)+'</h3><div class="mt">'+esc(x.il)+' · '+esc(x.ilce)+'</div></div><div class="badges">'+(x.sample?'<span class="badge mute">Örnek kayıt</span>':'')+st+'</div>'+
-   '<dl class="kv"><dt>Adres</dt><dd>'+esc(x.address||'—')+'</dd><dt>Günler</dt><dd>'+esc(x.days.join(', '))+'</dd><dt>Saat</dt><dd>'+esc(x.hours||'—')+'</dd><dt>Ürünler</dt><dd>'+(x.cats.length?x.cats.map(c=>esc(catName(c))).filter(Boolean).join(', '):'—')+'</dd><dt>İlgili kişi</dt><dd>'+esc(x.contact||'—')+' · <span class="sel">'+fmtPhone(x.phone)+'</span></dd></dl>'+
-   (x.note?'<p class="mt" style="margin:0">'+esc(x.note)+'</p>':'')+
-   (adm?'':'<div class="acts"><a class="btn wa sm" target="_blank" rel="noopener" href="'+wa+'">WhatsApp</a><a class="btn sm" href="tel:+90'+x.phone+'">Ara</a><a class="btn sm ghost" href="#ilanlar" data-act="q" data-q="il='+encodeURIComponent(x.il)+'">'+esc(x.il)+' ilanları</a></div>')+'</article>';
-}
-V.points=()=>{
-  const il=[...new Set(ptVis().map(x=>x.il))].sort((a,b)=>a.localeCompare(b,'tr'));
-  let r=ptVis();
-  if(PT.il)r=r.filter(x=>x.il===PT.il);
-  if(PT.gun)r=r.filter(x=>x.days.includes(PT.gun));
-  if(PT.q){const t=norm(PT.q);r=r.filter(x=>norm([x.name,x.ilce,x.il,x.address,x.note].join(' ')).includes(t))}
-  r.sort((a,b)=>((b.il===DB.myIl)-(a.il===DB.myIl))||a.il.localeCompare(b.il,'tr')||a.name.localeCompare(b.name,'tr'));
-  return '<div class="wrap pg"><div class="ph2"><div><h1>Muhtarlık satış noktaları</h1><p class="mt" style="margin:6px 0 0;max-width:60ch">Üreticilerin ürünlerini getirdiği, mahalle ve köy muhtarlıklarındaki satış noktaları. Gün ve saatler değişebilir, gitmeden önce arayıp teyit edin.</p></div><button class="btn wood" type="button" data-act="pt-suggest">Nokta öner</button></div>'+
-   '<div class="note" style="margin-bottom:14px">Bu sayfadaki kayıtlar demo amaçlı örneklerdir. Gerçek muhtarlık bilgileriyle değiştirilmeden yayına alınmamalıdır.</div>'+
-   '<form class="box ptfilter" data-form="ptsearch"><div class="f"><label for="pt-q">Ara</label><input id="pt-q" name="q" type="search" value="'+esc(PT.q)+'" placeholder="Mahalle, ilçe veya köy adı"></div><div class="f"><label for="pt-il">İl</label><select id="pt-il" name="il">'+opts(il,PT.il,'Tümü')+'</select></div><div class="f"><label for="pt-gun">Gün</label><select id="pt-gun" name="gun">'+opts(WEEK,PT.gun,'Her gün')+'</select></div><button class="btn" type="submit">Filtrele</button></form>'+
-   (r.length?'<div class="ptgrid">'+r.map(x=>ptCard(x)).join('')+'</div>':'<div class="box empty">Bu filtreyle satış noktası yok. Bildiğiniz bir nokta varsa “Nokta öner” ile ekletebilirsiniz.</div>')+'</div>';
-};
-function ptTeaser(){
-  const v=ptVis().sort((a,b)=>((b.il===DB.myIl)-(a.il===DB.myIl))||b.created-a.created).slice(0,3);
-  if(!v.length)return '';
-  return '<section class="sec band"><div class="wrap"><div class="shead"><h2>Muhtarlık satış noktaları</h2><a href="#muhtarlik">Tümünü gör</a></div><p class="mt" style="max-width:60ch">Mahalle ve köy muhtarlıklarında, belirli günlerde üreticiden doğrudan alışveriş yapabileceğiniz noktalar.</p><div class="ptgrid">'+v.map(x=>ptCard(x)).join('')+'</div></div></section>';
-}
-function ptModal(id,admin){
-  const x=id?DB.points.find(p=>p.id===id):{name:'',il:'',ilce:'',address:'',days:[],hours:'',cats:[],contact:'',phone:'',note:''};
-  modal('<h3>'+(id?'Satış noktasını düzenle':admin?'Satış noktası ekle':'Satış noktası öner')+'</h3><form data-form="ptform" novalidate><input type="hidden" name="id" value="'+esc(id||'')+'"><div id="pterr"></div>'+
-   '<div class="f"><label for="pf-name">Muhtarlık adı</label><input id="pf-name" name="name" type="text" required value="'+esc(x.name)+'" placeholder="Örn. Atatürk Mahallesi Muhtarlığı"></div>'+
-   '<div class="grid2"><div class="f"><label for="pf-il">İl</label><select id="pf-il" name="il">'+opts(IL,x.il,'Seçiniz')+'</select></div><div class="f"><label for="pf-ilce">İlçe</label><input id="pf-ilce" name="ilce" type="text" value="'+esc(x.ilce)+'"></div></div>'+
-   '<div class="f"><label for="pf-adr">Adres tarifi</label><input id="pf-adr" name="address" type="text" value="'+esc(x.address)+'" placeholder="Mahalle, sokak, binanın yanı vb."></div>'+
-   '<div class="f"><span class="lbl">Satış günleri</span><div class="seg">'+WEEK.map(d=>'<label><input type="checkbox" name="days" value="'+d+'"'+(x.days.includes(d)?' checked':'')+'><span>'+d.slice(0,3)+'</span></label>').join('')+'</div></div>'+
-   '<div class="f"><label for="pf-hours">Saat aralığı</label><input id="pf-hours" name="hours" type="text" value="'+esc(x.hours)+'" placeholder="08:00–13:00"></div>'+
-   '<div class="f"><span class="lbl">Satılan ürün grupları</span>'+DB.cats.map(c=>'<label class="chk" style="margin:3px 0"><input type="checkbox" name="cats" value="'+c.id+'"'+(x.cats.includes(c.id)?' checked':'')+'><span>'+esc(c.name)+'</span></label>').join('')+'</div>'+
-   '<div class="grid2"><div class="f"><label for="pf-contact">İlgili kişi</label><input id="pf-contact" name="contact" type="text" value="'+esc(x.contact)+'" placeholder="Muhtar veya sorumlu"></div><div class="f"><label for="pf-phone">Cep telefonu</label><input id="pf-phone" name="phone" type="tel" value="'+esc(x.phone?fmtPhone(x.phone):'')+'" placeholder="05XX XXX XX XX"></div></div>'+
-   '<div class="f"><label for="pf-note">Not</label><textarea id="pf-note" name="note" style="min-height:72px">'+esc(x.note)+'</textarea></div>'+
-   (admin?'':'<p class="mt s">Önerdiğiniz nokta yönetici onayından sonra yayınlanır. Telefon numarası sayfada herkese gösterilir, kişinin bilgisi ve izniyle girin.</p>')+
-   '<div class="actions"><button class="btn ghost" type="button" data-act="close">Vazgeç</button><button class="btn" type="submit">'+(admin?'Kaydet':'Öneriyi gönder')+'</button></div></form>');
-}
-
 /* ---- yönetim ---- */
 V.admin=tab=>{
   if(!isAdmin())return V.msg('Yönetici girişi gerekli','Bu bölüm yalnızca yöneticilere açıktır.','<a class="btn" href="#giris">Giriş yap</a>');
-  const T=[['ozet','Özet'],['ilanlar','İlanlar'],['kullanicilar','Kullanıcılar'],['kategoriler','Kategoriler'],['noktalar','Muhtarlık noktaları'],['sikayetler','Şikâyetler'],['anasayfa','Ana sayfa ve ayarlar']];
+  const T=[['ozet','Özet'],['ilanlar','İlanlar'],['kullanicilar','Kullanıcılar'],['kategoriler','Kategoriler'],['sikayetler','Şikâyetler'],['anasayfa','Ana sayfa ve ayarlar']];
   if(!T.some(t=>t[0]===tab))tab='ozet';
   const nav='<nav class="tabs" aria-label="Yönetim">'+T.map(t=>'<a href="#yonetim-'+t[0]+'"'+(t[0]===tab?' class="on" aria-current="page"':'')+'>'+t[1]+'</a>').join('')+'</nav>';
   let b='';const Ls=DB.listings,cnt=s=>Ls.filter(l=>l.status===s).length;
@@ -585,10 +516,6 @@ V.admin=tab=>{
   }
   if(tab==='kategoriler'){
     b='<p style="margin-bottom:12px"><button class="btn sm" type="button" data-act="cat-new">Kategori ekle</button></p>'+DB.cats.map((c,i)=>'<div class="box item"><div class="top"><div class="ib"><b>'+esc(c.name)+'</b><div class="mt">Alt kategoriler: '+(c.subs.length?esc(c.subs.join(', ')):'yok')+'</div><div>'+(c.active?'<span class="badge ok">Aktif</span>':'<span class="badge mute">Pasif</span>')+' <span class="mt">'+Ls.filter(l=>l.cat===c.id).length+' ilan</span></div></div></div><div class="acts"><button class="btn sm ghost" type="button" data-act="cat-edit" data-id="'+c.id+'">Düzenle</button><button class="btn sm ghost" type="button" data-act="cat-toggle" data-id="'+c.id+'">'+(c.active?'Pasifleştir':'Aktifleştir')+'</button><button class="btn sm ghost" type="button" data-act="cat-up" data-id="'+c.id+'"'+(i===0?' disabled':'')+' aria-label="Yukarı taşı">Yukarı</button><button class="btn sm ghost" type="button" data-act="cat-down" data-id="'+c.id+'"'+(i===DB.cats.length-1?' disabled':'')+' aria-label="Aşağı taşı">Aşağı</button></div></div>').join('');
-  }
-  if(tab==='noktalar'){
-    const P=DB.points.slice().sort((a,b)=>({bekliyor:0,yayinda:1,kaldirildi:2}[a.status]-{bekliyor:0,yayinda:1,kaldirildi:2}[b.status])||b.created-a.created);
-    b='<p style="margin-bottom:12px"><button class="btn sm" type="button" data-act="pt-new">Nokta ekle</button></p>'+(P.length?P.map(x=>'<div class="box item">'+ptCard(x,true)+'<div class="acts">'+(x.status==='bekliyor'?'<button class="btn sm" type="button" data-act="pt-approve" data-id="'+x.id+'">Yayına al</button>':'')+'<button class="btn sm ghost" type="button" data-act="pt-edit" data-id="'+x.id+'">Düzenle</button>'+(x.status==='yayinda'?'<button class="btn sm ghost" type="button" data-act="pt-remove" data-id="'+x.id+'">Yayından kaldır</button>':x.status==='kaldirildi'?'<button class="btn sm ghost" type="button" data-act="pt-approve" data-id="'+x.id+'">Yeniden yayına al</button>':'')+'<button class="btn sm danger" type="button" data-act="pt-del" data-id="'+x.id+'">Sil</button></div></div>').join(''):'<div class="box empty">Henüz nokta yok.</div>');
   }
   if(tab==='sikayetler'){
     const C=DB.complaints.slice().sort((a,b)=>b.created-a.created);
@@ -623,7 +550,6 @@ function render(keep){
   if(h!=='giris')loginNext='ilanlarim';
   if(!h||h==='anasayfa')html=V.home();
   else if(h==='ilanlar')html=V.search();
-  else if(h==='muhtarlik')html=V.points();
   else if(h.startsWith('urun-'))html=V.detail(h.slice(5));
   else if(h==='giris')html=V.login();
   else if(h==='ilan-ver')html=V.form();
@@ -666,12 +592,6 @@ const ACT={
  'a-feat'(a){const l=DB.listings.find(x=>x.id===a.dataset.id);if(l){l.featured=!l.featured;save();rerender()}},
  'a-del'(a){const id=a.dataset.id;ask('Bu ilan kalıcı olarak silinsin mi?',()=>{DB.listings=DB.listings.filter(l=>l.id!==id);save();toast('İlan silindi');rerender()},'Sil')},
  'a-susp'(a){const u=U(a.dataset.id);if(u){u.suspended=!u.suspended;save();toast(u.suspended?'Hesap askıya alındı':'Hesap aktifleştirildi');rerender()}},
- 'pt-suggest'(){ptModal(null,false)},
- 'pt-new'(){if(isAdmin())ptModal(null,true)},
- 'pt-edit'(a){if(isAdmin())ptModal(a.dataset.id,true)},
- 'pt-approve'(a){if(!isAdmin())return;const x=DB.points.find(p=>p.id===a.dataset.id);if(x){x.status='yayinda';save();toast('Nokta yayında');rerender()}},
- 'pt-remove'(a){if(!isAdmin())return;const x=DB.points.find(p=>p.id===a.dataset.id);if(x){x.status='kaldirildi';save();toast('Nokta yayından kaldırıldı');rerender()}},
- 'pt-del'(a){if(!isAdmin())return;const id=a.dataset.id;ask('Bu satış noktası kalıcı olarak silinsin mi?',()=>{DB.points=DB.points.filter(p=>p.id!==id);save();toast('Nokta silindi');rerender()},'Sil')},
  'cat-new'(){catModal(null)},
  'cat-edit'(a){catModal(a.dataset.id)},
  'cat-toggle'(a){const c=catById(a.dataset.id);if(c){c.active=!c.active;save();rerender()}},
@@ -729,20 +649,6 @@ const FORMS={
  report(f,fd){DB.complaints.push({id:uid('c'),listingId:fd.get('id'),reason:fd.get('reason'),note:String(fd.get('note')||'').trim(),phone:String(fd.get('phone')||'').trim(),status:'yeni',adminNote:'',created:Date.now(),actedAt:0});save();closeModal();toast('Şikâyetiniz yöneticilere iletildi')},
  reject(f,fd){const l=DB.listings.find(x=>x.id===fd.get('id'));if(l){l.status='reddedildi';l.approved=false;l.rejectReason=String(fd.get('why')).trim();save();closeModal();toast('İlan reddedildi');rerender()}},
  cmp(f,fd){const c=DB.complaints.find(x=>x.id===fd.get('id'));if(c){c.status=fd.get('status');c.adminNote=String(fd.get('note')||'').trim();c.actedAt=Date.now();save();toast('Şikâyet güncellendi');rerender()}},
- ptsearch(f,fd){PT={q:String(fd.get('q')||'').trim(),il:String(fd.get('il')||''),gun:String(fd.get('gun')||'')};rerender()},
- ptform(f,fd){
-  const g=k=>String(fd.get(k)||'').trim(),id=g('id'),adm=isAdmin(),errs=[],phone=normPhone(g('phone')),days=fd.getAll('days');
-  if(id&&!adm)return;
-  if(g('name').length<3)errs.push('Muhtarlık adını yazın.');
-  if(!g('il'))errs.push('İl seçin.');
-  if(g('ilce').length<2)errs.push('İlçe yazın.');
-  if(!days.length)errs.push('En az bir satış günü seçin.');
-  if(!phone)errs.push('Geçerli bir cep telefonu girin.');
-  if(errs.length){$('#pterr').innerHTML='<div class="err"><ul style="margin:0;padding-left:1.2em">'+errs.map(e=>'<li>'+e+'</li>').join('')+'</ul></div>';return}
-  const base={name:g('name'),il:g('il'),ilce:g('ilce'),address:g('address'),days:WEEK.filter(d=>days.includes(d)),hours:g('hours'),cats:fd.getAll('cats'),contact:g('contact'),phone,note:g('note')};
-  if(id){Object.assign(DB.points.find(p=>p.id===id),base)}
-  else DB.points.push(Object.assign({id:uid('p'),status:adm?'yayinda':'bekliyor',sample:false,created:Date.now()},base));
-  save();closeModal();toast(adm?'Nokta kaydedildi':'Öneriniz alındı. Onaydan sonra yayınlanır.');rerender()},
  admfilter(f,fd){ADM={s:String(fd.get('s')||''),q:String(fd.get('q')||'')};rerender()},
  cat(f,fd){const name=String(fd.get('name')).trim(),subs=String(fd.get('subs')||'').split(',').map(s=>s.trim()).filter(Boolean),active=!!fd.get('active'),id=fd.get('id');
   if(id){const c=catById(id);Object.assign(c,{name,subs,active})}else DB.cats.push({id:norm(name).replace(/[^a-z0-9]+/g,'')+Math.random().toString(36).slice(2,5),name,subs,active});
